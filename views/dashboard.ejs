@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1>Trading Bot Arena</h1>
+                <div class="simulation-info">
+                    <span class="sim-id">Simulation: <%= simulationId %></span>
+                    <span class="runtime" id="runtime">00:00:00</span>
+                    <button class="btn-stop" id="stop-simulation">Stop Simulation</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <h3>Total Profit</h3>
+                    <div class="metric-value" id="total-profit">$0.00</div>
+                </div>
+                <div class="metric-card metric-card-secondary">
+                    <h3>Portfolio Value</h3>
+                    <div class="metric-value" id="total-value">$0.00</div>
+                    <div class="metric-change" id="total-return">0.00%</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Active Bots</h3>
+                    <div class="metric-value" id="active-bots">0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Total Trades</h3>
+                    <div class="metric-value" id="total-trades">0</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Current Price</h3>
+                    <div class="metric-value" id="current-price">$0.00</div>
+                </div>
+            </div>
+
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3>Price Chart</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="price-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Portfolio Performance</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="performance-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="leaderboard-section">
+                <h2>🏆 Top Performers</h2>
+                <div class="leaderboard" id="leaderboard">
+                    <div class="loading">Loading leaderboard...</div>
+                </div>
+                
+                <div class="hodl-comparison">
+                    <h3>HODL Baseline Comparison</h3>
+                    <div id="hodl-stats" class="hodl-stats">
+                        <div class="loading">Loading HODL stats...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bots-section">
+                <h2>Bot Performance</h2>
+                <div class="bots-grid" id="bots-grid">
+                    <div class="loading">Loading bots...</div>
+                </div>
+            </div>
+
+            <div class="trades-section">
+                <h2>Recent Trades</h2>
+                <div class="trades-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Bot</th>
+                                <th>Action</th>
+                                <th>Price</th>
+                                <th>Amount</th>
+                                <th>Profit/Loss</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-list">
+                            <tr>
+                                <td colspan="6" class="no-data">No trades yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const simulationId = '<%= simulationId %>';
+    </script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

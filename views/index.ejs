@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Trading Bot Arena</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Crypto Trading Bot Arena</h1>
+            <p>Simulate and track multiple trading strategies in real-time</p>
+        </header>
+
+        <main>
+            <div class="setup-card">
+                <h2>Start New Simulation</h2>
+                <form id="simulation-form">
+                    <div class="form-group">
+                        <label for="exchange">Exchange</label>
+                        <select id="exchange" name="exchange">
+                            <option value="binance">Binance</option>
+                            <option value="coinbase">Coinbase</option>
+                            <option value="kraken">Kraken</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="symbol">Trading Pair</label>
+                        <select id="symbol" name="symbol">
+                            <option value="BTC/USDT">BTC/USDT</option>
+                            <option value="ETH/USDT">ETH/USDT</option>
+                            <option value="SOL/USDT">SOL/USDT</option>
+                            <option value="BNB/USDT">BNB/USDT</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="timeframe">Timeframe</label>
+                        <select id="timeframe" name="timeframe">
+                            <option value="1m">1 Minute</option>
+                            <option value="5m">5 Minutes</option>
+                            <option value="15m">15 Minutes</option>
+                            <option value="1h">1 Hour</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="balance">Starting Balance (USDT)</label>
+                        <input type="number" id="balance" name="balance" value="10000" min="100" step="100">
+                    </div>
+
+                    <div class="strategies-section">
+                        <h3>Select Trading Strategies</h3>
+                        <div style="margin-bottom: 15px;">
+                            <button type="button" id="select-all-btn" class="btn-secondary" style="margin-right: 10px;">Select All</button>
+                            <button type="button" id="deselect-all-btn" class="btn-secondary">Deselect All</button>
+                        </div>
+                        <div class="strategy-grid">
+                            <div class="strategy-card" data-strategy="ma-crossover">
+                                <h4>MA Crossover</h4>
+                                <p>Uses moving average crossovers to generate signals</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="ma-crossover">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="rsi">
+                                <h4>RSI Strategy</h4>
+                                <p>Trades based on overbought/oversold RSI levels</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="rsi">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="bollinger">
+                                <h4>Bollinger Bands</h4>
+                                <p>Uses price deviation from moving average</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="bollinger">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="anomaly-hunter">
+                                <h4>Anomaly Hunter</h4>
+                                <p>Detects and trades on price anomalies</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="anomaly-hunter">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="astro-aroon">
+                                <h4>Astro Aroon</h4>
+                                <p>Aroon indicator-based trend follower</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="astro-aroon">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="blackhole-balance">
+                                <h4>Blackhole Balance</h4>
+                                <p>Balances multiple indicators for stability</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="blackhole-balance">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="celestial-centurion">
+                                <h4>Celestial Centurion</h4>
+                                <p>Century-tested trading patterns</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="celestial-centurion">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="comet-catcher">
+                                <h4>Comet Catcher</h4>
+                                <p>Catches fast-moving price comets</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="comet-catcher">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="cosmic-crossover">
+                                <h4>Cosmic Crossover</h4>
+                                <p>Advanced multi-timeframe crossover</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="cosmic-crossover">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="galactic-gann">
+                                <h4>Galactic Gann</h4>
+                                <p>Gann theory-based predictions</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="galactic-gann">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="gravity-guard">
+                                <h4>Gravity Guard</h4>
+                                <p>Guards against market gravity</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="gravity-guard">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="interstellar-investor">
+                                <h4>Interstellar Investor</h4>
+                                <p>Long-term investment strategy</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="interstellar-investor">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="lunar-lasso">
+                                <h4>Lunar Lasso</h4>
+                                <p>Captures moon-bound movements</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="lunar-lasso">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="momentum-moonshot">
+                                <h4>Momentum Moonshot</h4>
+                                <p>Rides momentum to the moon</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="momentum-moonshot">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="nebula-napper">
+                                <h4>Nebula Napper</h4>
+                                <p>Sleeps through volatility, wakes for trends</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="nebula-napper">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="oracle-oscillator">
+                                <h4>Oracle Oscillator</h4>
+                                <p>Oscillator-based oracle predictions</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="oracle-oscillator">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="orbit-oscillator">
+                                <h4>Orbit Oscillator</h4>
+                                <p>Orbits around optimal entry points</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="orbit-oscillator">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="pulsar-pivot">
+                                <h4>Pulsar Pivot</h4>
+                                <p>Pivots on pulsar-like patterns</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="pulsar-pivot">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="quasar-quake">
+                                <h4>Quasar Quake</h4>
+                                <p>Trades on market quakes</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="quasar-quake">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="solar-sail">
+                                <h4>Solar Sail</h4>
+                                <p>Sails with market solar winds</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="solar-sail">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="starship-stoch">
+                                <h4>Starship Stoch</h4>
+                                <p>Stochastic starship navigation</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="starship-stoch">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="supernova-surge">
+                                <h4>Supernova Surge</h4>
+                                <p>Surges with supernova explosions</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="supernova-surge">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="vortex-voyager">
+                                <h4>Vortex Voyager</h4>
+                                <p>Navigates market vortexes</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="vortex-voyager">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="warp-drive">
+                                <h4>Warp Drive</h4>
+                                <p>Warps through market inefficiencies</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="warp-drive">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="strategy-card" data-strategy="gorilla-darts" style="border: 2px solid #ef4444;">
+                                <h4>🦍 Gorilla with Darts</h4>
+                                <p>High-risk aggressive trader - YOLO mode!</p>
+                                <label class="switch">
+                                    <input type="checkbox" name="strategies" value="gorilla-darts">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Launch Simulation</button>
+                </form>
+            </div>
+
+            <div class="recent-simulations">
+                <h3>Recent Simulations</h3>
+                <div id="simulations-list" class="simulations-grid">
+                    <p class="no-data">No active simulations</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/index.js"></script>
+</body>
+</html>
