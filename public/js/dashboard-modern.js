@@ -519,7 +519,51 @@ function updatePerformanceTable(bots) {
     if (!tbody || !bots) return;
     
     // Filter out HODL baseline
-    const displayBots = bots.filter(bot => bot.strategy !== 'HODL Baseline');
+    let displayBots = bots.filter(bot => bot.strategy !== 'HODL Baseline');
+    
+    // If there's an active sort, apply it
+    if (currentSortColumn !== null && sortOrder[currentSortColumn]) {
+        displayBots.sort((a, b) => {
+            let aValue, bValue;
+            
+            switch(currentSortColumn) {
+                case 0: // Strategy name
+                    aValue = a.strategy;
+                    bValue = b.strategy;
+                    return sortOrder[currentSortColumn] === 'asc' ? 
+                        aValue.localeCompare(bValue) : 
+                        bValue.localeCompare(aValue);
+                case 1: // Return %
+                    aValue = a.totalReturn;
+                    bValue = b.totalReturn;
+                    break;
+                case 2: // Balance
+                    aValue = a.currentValue;
+                    bValue = b.currentValue;
+                    break;
+                case 3: // Trades
+                    aValue = a.trades;
+                    bValue = b.trades;
+                    break;
+                case 4: // Win Rate
+                    aValue = a.winRate;
+                    bValue = b.winRate;
+                    break;
+                case 5: // Drawdown
+                    aValue = a.maxDrawdown;
+                    bValue = b.maxDrawdown;
+                    break;
+                default:
+                    return 0;
+            }
+            
+            if (currentSortColumn !== 0) { // Numeric comparison
+                return sortOrder[currentSortColumn] === 'asc' ? 
+                    aValue - bValue : 
+                    bValue - aValue;
+            }
+        });
+    }
     
     tbody.innerHTML = displayBots.map(bot => {
         const returnClass = bot.totalReturn >= 0 ? 'text-green-500' : 'text-red-500';
@@ -541,83 +585,38 @@ function updatePerformanceTable(bots) {
             </tr>
         `;
     }).join('');
+    
+    // Restore sort arrow indicators
+    if (currentSortColumn !== null && sortOrder[currentSortColumn]) {
+        document.querySelectorAll('.sort-arrow').forEach(arrow => {
+            arrow.textContent = '↕';
+            arrow.classList.remove('text-green-500');
+            arrow.classList.add('text-gray-500');
+        });
+        
+        const currentArrow = document.querySelector(`.sort-arrow[data-column="${currentSortColumn}"]`);
+        if (currentArrow) {
+            currentArrow.textContent = sortOrder[currentSortColumn] === 'asc' ? '↑' : '↓';
+            currentArrow.classList.remove('text-gray-500');
+            currentArrow.classList.add('text-green-500');
+        }
+    }
 }
 
 // Sort table functionality
 let sortOrder = {};
+let currentSortColumn = null;
 
 window.sortTable = function(columnIndex) {
-    const table = document.getElementById('performance-table');
-    const tbody = table.querySelector('tbody');
-    const rows = Array.from(tbody.querySelectorAll('tr'));
+    currentSortColumn = columnIndex;
     
     // Toggle sort order
     sortOrder[columnIndex] = sortOrder[columnIndex] === 'asc' ? 'desc' : 'asc';
     
-    // Update arrow indicators
-    document.querySelectorAll('.sort-arrow').forEach(arrow => {
-        arrow.textContent = '↕';
-        arrow.classList.remove('text-green-500');
-        arrow.classList.add('text-gray-500');
-    });
-    
-    const currentArrow = document.querySelector(`.sort-arrow[data-column="${columnIndex}"]`);
-    if (currentArrow) {
-        currentArrow.textContent = sortOrder[columnIndex] === 'asc' ? '↑' : '↓';
-        currentArrow.classList.remove('text-gray-500');
-        currentArrow.classList.add('text-green-500');
+    // Re-render the table with the new sort
+    if (simulationData && simulationData.bots) {
+        updatePerformanceTable(simulationData.bots);
     }
-    
-    rows.sort((a, b) => {
-        let aValue, bValue;
-        
-        // Get cell values based on column index
-        switch(columnIndex) {
-            case 0: // Strategy name
-                aValue = a.cells[0].textContent.trim();
-                bValue = b.cells[0].textContent.trim();
-                break;
-            case 1: // Return %
-                aValue = parseFloat(a.cells[1].textContent.replace('%', '').replace('+', ''));
-                bValue = parseFloat(b.cells[1].textContent.replace('%', '').replace('+', ''));
-                break;
-            case 2: // Balance
-                aValue = parseFloat(a.cells[2].textContent.replace('$', '').replace(',', ''));
-                bValue = parseFloat(b.cells[2].textContent.replace('$', '').replace(',', ''));
-                break;
-            case 3: // Trades
-                aValue = parseInt(a.cells[3].textContent);
-                bValue = parseInt(b.cells[3].textContent);
-                break;
-            case 4: // Win Rate
-                aValue = parseFloat(a.cells[4].textContent.replace('%', ''));
-                bValue = parseFloat(b.cells[4].textContent.replace('%', ''));
-                break;
-            case 5: // Drawdown
-                aValue = parseFloat(a.cells[5].textContent.replace('%', ''));
-                bValue = parseFloat(b.cells[5].textContent.replace('%', ''));
-                break;
-            default:
-                return 0;
-        }
-        
-        // Sort logic
-        if (columnIndex === 0) { // String comparison for strategy names
-            return sortOrder[columnIndex] === 'asc' ? 
-                aValue.localeCompare(bValue) : 
-                bValue.localeCompare(aValue);
-        } else { // Numeric comparison
-            if (sortOrder[columnIndex] === 'asc') {
-                return aValue - bValue;
-            } else {
-                return bValue - aValue;
-            }
-        }
-    });
-    
-    // Clear tbody and re-append sorted rows
-    tbody.innerHTML = '';
-    rows.forEach(row => tbody.appendChild(row));
 }
 
 // Get color for chart

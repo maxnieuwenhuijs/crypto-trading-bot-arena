@@ -8,25 +8,30 @@ class HODLStrategy extends Strategy {
     constructor() {
         super('HODL Baseline', {});
         this.hasBought = false;
-        this.warmupComplete = false;
+        this.isWarmup = true;
     }
 
     analyze(candle) {
         this.addCandle(candle);
         
-        // Mark warmup as complete after minimum candles
-        if (!this.warmupComplete && this.candles.length >= 20) {
-            this.warmupComplete = true;
+        // Don't actually buy during warmup, just return HOLD
+        if (this.isWarmup) {
+            return 'HOLD';
         }
         
-        // Buy immediately after warmup, then hold forever
-        if (!this.hasBought && this.warmupComplete) {
+        // Buy immediately on first real candle after warmup
+        if (!this.hasBought) {
             this.hasBought = true;
             return 'BUY';
         }
         
         // Never sell - this is HODL
         return 'HOLD';
+    }
+    
+    // Called when warmup is complete
+    endWarmup() {
+        this.isWarmup = false;
     }
 }
 

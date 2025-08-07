@@ -24,6 +24,7 @@ class Simulation {
         this.job = null;
         this.startTime = Date.now();
         this.lastUpdate = Date.now();
+        this.isWarmingUp = true;  // Track warmup phase internally
     }
 
     async addBot(strategy) {
@@ -134,6 +135,16 @@ class Simulation {
             }
             this.logger.success('Bots warmed up and ready to trade on new data');
             
+            // Warmup complete, will start trading on next tick
+            this.isWarmingUp = false;
+            
+            // Notify all strategies that warmup is complete
+            this.bots.forEach(bot => {
+                if (bot.strategy.endWarmup) {
+                    bot.strategy.endWarmup();
+                }
+            });
+            
             // Emit initial update
             this.emitUpdate();
         } catch (error) {
@@ -190,6 +201,11 @@ class Simulation {
                     this.bots.forEach(bot => {
                         if (!bot.isEliminated) {
                             try {
+                                // Mark bot as warmed up after first real update
+                                if (!bot.isWarmedUp) {
+                                    bot.isWarmedUp = true;
+                                    this.logger.debug(`Bot ${bot.id} (${bot.strategy.name}) is now warmed up and ready to trade`);
+                                }
                                 bot.update(newCandle);
                             } catch (botError) {
                                 this.logger.error(`Error updating bot ${bot.id} during tick`, {

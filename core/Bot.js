@@ -22,8 +22,9 @@ class Bot {
         this.dailyPerformance = [];
         this.isEliminated = false;
         
-        // Force immediate trading for some strategies
-        this.forceImmediateTrade = false;
+        // Warmup tracking
+        this.isWarmedUp = false;
+        this.warmupCandles = 0;
     }
 
     update(candle) {
@@ -42,8 +43,14 @@ class Bot {
     // Warmup method - only builds indicators without trading
     warmup(candle) {
         this.lastPrice = candle.close;
+        this.warmupCandles++;
         // Just analyze to build up indicators, don't act on signals
         this.strategy.analyze(candle);
+        
+        // Mark as warmed up after 20 candles (typical for most indicators)
+        if (this.warmupCandles >= 20) {
+            this.isWarmedUp = true;
+        }
     }
 
     buy(price, timestamp) {
