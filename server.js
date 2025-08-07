@@ -28,6 +28,9 @@ app.set('views', path.join(__dirname, 'views'));
 const simulations = new Map();
 const logger = new Logger('Server');
 
+// Track server start time for uptime calculation
+const serverStartTime = Date.now();
+
 io.on('connection', (socket) => {
     logger.info('New client connected', { socketId: socket.id });
     
@@ -62,4 +65,4 @@ server.listen(PORT, () => {
     logger.success(`Server running on http://localhost:${PORT}`);
 });
 
-module.exports = { io, simulations };
+module.exports = { io, simulations, serverStartTime };

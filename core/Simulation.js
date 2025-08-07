@@ -59,13 +59,21 @@ class Simulation {
                 this.logger.info('Added HODL baseline bot for comparison');
             }
             
-            // Adjust bot balances to split the total equally
-            const balancePerBot = this.config.startBalance / this.bots.length;
+            // Adjust bot balances based on balance mode
+            let balancePerBot;
+            if (this.config.balanceMode === 'same') {
+                // Each bot gets the full starting balance
+                balancePerBot = this.config.startBalance;
+            } else {
+                // Split mode: divide balance equally among all bots
+                balancePerBot = this.config.startBalance / this.bots.length;
+            }
+            
             this.bots.forEach(bot => {
                 bot.balance = balancePerBot;
                 bot.initialBalance = balancePerBot;
             });
-            this.logger.info(`Allocated ${balancePerBot.toFixed(2)} to each of ${this.bots.length} bots`);
+            this.logger.info(`Balance mode: ${this.config.balanceMode}, allocated ${balancePerBot.toFixed(2)} to each of ${this.bots.length} bots`);
             
             await this.loadInitialData();
             
@@ -216,6 +224,9 @@ class Simulation {
     }
 
     checkStrikes() {
+        // Skip strike check if strike system is disabled
+        if (!this.config.strikeSystem) return;
+        
         const now = Date.now();
         const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
         
@@ -259,8 +270,21 @@ class Simulation {
 
     getStatus() {
         const botsStats = this.bots.map(bot => bot.getStats());
-        const totalValue = botsStats.reduce((sum, bot) => sum + bot.currentValue, 0);
-        const totalInitial = this.bots.length * this.config.startBalance;
+        
+        // Calculate total value excluding HODL baseline
+        const competingBots = botsStats.filter(bot => bot.strategy !== 'HODL Baseline');
+        const totalValue = competingBots.reduce((sum, bot) => sum + bot.currentValue, 0);
+        
+        // Calculate total initial based on balance mode
+        let totalInitial;
+        if (this.config.balanceMode === 'same') {
+            // Each bot has the full balance
+            totalInitial = competingBots.length * this.config.startBalance;
+        } else {
+            // Split mode: balance was divided among all bots (including HODL)
+            totalInitial = competingBots.length * (this.config.startBalance / this.bots.length);
+        }
+        
         const totalReturn = ((totalValue - totalInitial) / totalInitial) * 100;
         
         // Log bot balances for debugging
@@ -310,9 +334,9 @@ class Simulation {
             bots: botsStats,
             totalValue,
             totalReturn,
-            activeBots: this.bots.filter(b => b.status === 'active' && !b.isEliminated).length,
-            eliminatedBots: this.bots.filter(b => b.isEliminated).length,
-            totalTrades: botsStats.reduce((sum, bot) => sum + bot.trades, 0),
+            activeBots: this.bots.filter(b => b.status === 'active' && !b.isEliminated && b.strategy.name !== 'HODL Baseline').length,
+            eliminatedBots: this.bots.filter(b => b.isEliminated && b.strategy.name !== 'HODL Baseline').length,
+            totalTrades: competingBots.reduce((sum, bot) => sum + bot.trades, 0),
             hodlPerformance: hodlStats,
             leaderboard: top3,
             recentTrades: allTrades.slice(0, 50) // Last 50 trades

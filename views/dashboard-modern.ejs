@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trading Dashboard - <%= simulationId %></title>
+    <title>Trading Dashboard - <%= simulationId %>
+    </title>
     <link rel="stylesheet" href="/css/tailwind-output.css">
     <link rel="stylesheet" href="/css/components.css">
     <script src="/socket.io/socket.io.js"></script>
@@ -12,7 +14,7 @@
         /* Ultra Dark Theme */
         body {
             background: #0a0a0a;
-            background-image: 
+            background-image:
                 radial-gradient(at 20% 80%, hsl(142 70% 45% / 0.02) 0px, transparent 50%),
                 radial-gradient(at 80% 20%, hsl(142 70% 45% / 0.01) 0px, transparent 50%);
         }
@@ -30,7 +32,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
         }
-        
+
         .bot-card:hover {
             transform: translateY(-2px);
             border-color: hsl(142 70% 45% / 0.3);
@@ -61,7 +63,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
         }
-        
+
         .metric-card:hover {
             border-color: hsl(142 70% 45% / 0.2);
         }
@@ -82,7 +84,7 @@
             background: rgba(18, 18, 18, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
-        
+
         .leaderboard-item:hover {
             background: rgba(34, 197, 94, 0.05);
             border-color: rgba(34, 197, 94, 0.3);
@@ -138,9 +140,12 @@
         }
 
         @keyframes pulse-green {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
             }
+
             50% {
                 box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
             }
@@ -186,9 +191,12 @@
         }
 
         @keyframes pulse-amber {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
             }
+
             50% {
                 box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
             }
@@ -205,10 +213,24 @@
         }
 
         @keyframes dots {
-            0%, 20% { content: ''; }
-            40% { content: '.'; }
-            60% { content: '..'; }
-            80%, 100% { content: '...'; }
+
+            0%,
+            20% {
+                content: '';
+            }
+
+            40% {
+                content: '.';
+            }
+
+            60% {
+                content: '..';
+            }
+
+            80%,
+            100% {
+                content: '...';
+            }
         }
 
         /* Pulse animation for live indicator */
@@ -221,49 +243,9 @@
             @apply absolute inset-0 bg-green-500 rounded-full animate-ping;
         }
 
-        /* Tab navigation */
-        .tab-nav {
-            display: flex;
-            gap: 0.25rem;
-            padding: 0.25rem;
-            border-radius: 0.75rem;
-            background: rgba(18, 18, 18, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 1.5rem;
-        }
-
-        .tab-button {
-            flex: 1;
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            border-radius: 0.5rem;
-            transition: all 0.2s;
-            background: transparent;
-            border: none;
-            color: #808080;
-            cursor: pointer;
-        }
-        
-        .tab-button:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .tab-button.active {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
-            color: #22c55e;
-        }
-
-        .tab-content {
-            @apply hidden;
-        }
-
-        .tab-content.active {
-            @apply block;
-        }
     </style>
 </head>
+
 <body class="min-h-screen bg-background">
     <!-- Header -->
     <header class="border-b border-border" style="background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(10px);">
@@ -272,7 +254,8 @@
                 <div class="flex items-center gap-4">
                     <a href="/" class="btn btn-ghost btn-icon">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                         </svg>
                     </a>
                     <div>
@@ -280,20 +263,24 @@
                             Trading Dashboard
                             <span class="live-indicator"></span>
                         </h1>
-                        <p class="text-sm text-muted-foreground">Simulation ID: <%= simulationId %></p>
+                        <p class="text-sm text-muted-foreground">Simulation ID: <%= simulationId %>
+                        </p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <button id="pause-simulation" class="btn btn-outline btn-sm">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         Pause
                     </button>
                     <button id="stop-simulation" class="btn btn-sm" style="background: #ef4444; color: white;">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
                         </svg>
                         Stop
                     </button>
@@ -332,41 +319,15 @@
             </div>
         </div>
 
-        <!-- Tab navigation -->
-        <div class="tab-nav">
-            <button class="tab-button active" data-tab="overview">
-                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                </svg>
-                Overview
-            </button>
-            <button class="tab-button" data-tab="bots">
-                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
-                </svg>
-                Bots
-            </button>
-            <button class="tab-button" data-tab="trades">
-                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
-                </svg>
-                Trades
-            </button>
-            <button class="tab-button" data-tab="analytics">
-                <svg class="w-4 h-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                Analytics
-            </button>
-        </div>
 
-        <!-- Tab content -->
-        <div id="overview-tab" class="tab-content active">
+        <!-- Main Dashboard Content -->
+        <div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" style="padding: 0.5rem;">
                 <!-- Charts column -->
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Price chart -->
-                    <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="card"
+                        style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
                         <div class="card-header">
                             <h3 class="text-lg font-semibold">Price Chart</h3>
                         </div>
@@ -378,7 +339,8 @@
                     </div>
 
                     <!-- Performance chart -->
-                    <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="card"
+                        style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
                         <div class="card-header">
                             <h3 class="text-lg font-semibold">Performance Comparison</h3>
                         </div>
@@ -393,11 +355,14 @@
                 <!-- Side panels -->
                 <div class="space-y-6">
                     <!-- Leaderboard -->
-                    <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="card"
+                        style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
                         <div class="card-header">
                             <h3 class="text-lg font-semibold flex items-center gap-2">
                                 <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                                    <path
+                                        d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z">
+                                    </path>
                                 </svg>
                                 Top Performers
                             </h3>
@@ -412,7 +377,8 @@
                     </div>
 
                     <!-- HODL Comparison -->
-                    <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="card"
+                        style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
                         <div class="card-header">
                             <h3 class="text-lg font-semibold">HODL Baseline</h3>
                         </div>
@@ -426,7 +392,8 @@
                     </div>
 
                     <!-- Runtime -->
-                    <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="card"
+                        style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
                         <div class="card-header">
                             <h3 class="text-lg font-semibold">Session Info</h3>
                         </div>
@@ -447,15 +414,64 @@
             </div>
         </div>
 
-        <!-- Bots tab -->
-        <div id="bots-tab" class="tab-content">
+        <!-- Performance Comparison Table -->
+        <div class="mt-8">
+            <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05);">
+                <div class="card-header">
+                    <h2 class="text-xl font-semibold">Performance Comparison</h2>
+                    <p class="text-sm text-muted-foreground">Click column headers to sort</p>
+                </div>
+                <div class="card-content">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" id="performance-table">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(0)">
+                                        Strategy
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="0">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(1)">
+                                        Return %
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="1">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(2)">
+                                        Balance
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="2">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(3)">
+                                        Trades
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="3">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(4)">
+                                        Win Rate
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="4">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(5)">
+                                        Drawdown
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="5">↕</span>
+                                    </th>
+                                    <th class="px-4 py-3 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="performance-tbody">
+                                <!-- Table rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bots Section -->
+        <div class="mt-8">
+            <h2 class="text-xl font-semibold mb-4">Trading Bots Performance</h2>
             <div id="bots-grid" class="grid-container">
                 <!-- Bot cards will be populated here -->
             </div>
         </div>
 
-        <!-- Trades tab -->
-        <div id="trades-tab" class="tab-content">
+        <!-- Recent Trades Section -->
+        <div class="mt-8">
             <div class="card">
                 <div class="card-header">
                     <h3 class="text-lg font-semibold">Recent Trades</h3>
@@ -486,8 +502,9 @@
             </div>
         </div>
 
-        <!-- Analytics tab -->
-        <div id="analytics-tab" class="tab-content">
+        <!-- Analytics Section -->
+        <div class="mt-8">
+            <h2 class="text-xl font-semibold mb-4">Analytics</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Strategy performance -->
                 <div class="card">
@@ -537,4 +554,5 @@
     </script>
     <script src="/js/dashboard-modern.js"></script>
 </body>
+
 </html>

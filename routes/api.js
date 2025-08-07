@@ -12,6 +12,19 @@ const getSimulations = () => {
     return simulations;
 };
 
+const getServerStats = () => {
+    const { serverStartTime } = require('../server');
+    return {
+        uptime: Date.now() - serverStartTime,
+        startTime: serverStartTime
+    };
+};
+
+router.get('/stats', (req, res) => {
+    const stats = getServerStats();
+    res.json(stats);
+});
+
 router.get('/simulations', (req, res) => {
     logger.info('Fetching all simulations');
     const simulations = getSimulations();
@@ -22,7 +35,7 @@ router.get('/simulations', (req, res) => {
 
 router.post('/simulations', async (req, res) => {
     try {
-        const { exchange, symbol, timeframe, startBalance, strategies } = req.body;
+        const { exchange, symbol, timeframe, startBalance, strategies, balanceMode, strikeSystem } = req.body;
         logger.info('Creating new simulation', req.body);
         
         const simulations = getSimulations();
@@ -31,7 +44,9 @@ router.post('/simulations', async (req, res) => {
             exchange,
             symbol,
             timeframe,
-            startBalance
+            startBalance,
+            balanceMode: balanceMode || 'split',
+            strikeSystem: strikeSystem !== false
         };
         
         const simulation = new Simulation(simulationId, config);

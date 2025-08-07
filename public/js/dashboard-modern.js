@@ -15,29 +15,12 @@ socket.on('simulation-update', (data) => {
     updateDashboard(data);
 });
 
-// Tab switching
-document.querySelectorAll('.tab-button').forEach(button => {
-    button.addEventListener('click', (e) => {
-        const tab = e.currentTarget.dataset.tab;
-        
-        // Update button states
-        document.querySelectorAll('.tab-button').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        e.currentTarget.classList.add('active');
-        
-        // Update content visibility
-        document.querySelectorAll('.tab-content').forEach(content => {
-            content.classList.remove('active');
-        });
-        document.getElementById(`${tab}-tab`).classList.add('active');
-        
-        // Initialize analytics charts if needed
-        if (tab === 'analytics' && !strategyPerfChart) {
-            initAnalyticsCharts();
-        }
-    });
-});
+// Initialize analytics charts on page load
+setTimeout(() => {
+    if (simulationData && !strategyPerfChart) {
+        initAnalyticsCharts();
+    }
+}, 2000);
 
 // Initialize main charts
 function initCharts() {
@@ -270,6 +253,7 @@ function updateDashboard(data) {
     updateLeaderboard(data.leaderboard);
     updateHODLComparison(data.hodlPerformance, data.bots);
     updateTradesList(data.recentTrades);
+    updatePerformanceTable(data.bots);  // Add this line
     updateRuntime(data.startTime);
     
     // Update last update time
@@ -300,7 +284,29 @@ function updatePriceChart(candles) {
 function updatePerformanceChart(bots) {
     if (!bots || bots.length === 0) return;
     
-    performanceChart.data.datasets = bots.slice(0, 10).map((bot, index) => ({
+    // Include HODL baseline in performance chart but filter it from regular bots
+    const hodlBot = bots.find(bot => bot.strategy === 'HODL Baseline');
+    const competingBots = bots.filter(bot => bot.strategy !== 'HODL Baseline');
+    
+    // Create datasets with HODL baseline first if it exists
+    const datasets = [];
+    
+    // Add HODL baseline as a special dataset
+    if (hodlBot) {
+        datasets.push({
+            label: 'HODL Baseline',
+            data: hodlBot.performance ? hodlBot.performance.map(p => p.returnPct) : [],
+            borderColor: '#666666',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            tension: 0.1,
+            pointRadius: 0
+        });
+    }
+    
+    // Add competing bots
+    datasets.push(...competingBots.slice(0, 9).map((bot, index) => ({
         label: bot.strategy,
         data: bot.performance ? bot.performance.map(p => p.returnPct) : [],
         borderColor: getColor(index),
@@ -308,7 +314,9 @@ function updatePerformanceChart(bots) {
         borderWidth: 2,
         tension: 0.1,
         pointRadius: 0
-    }));
+    })));
+    
+    performanceChart.data.datasets = datasets;
     
     if (bots[0] && bots[0].performance) {
         performanceChart.data.labels = bots[0].performance.map(p => {
@@ -323,7 +331,10 @@ function updatePerformanceChart(bots) {
 function updateBotsGrid(bots) {
     const grid = document.getElementById('bots-grid');
     
-    grid.innerHTML = bots.map(bot => {
+    // Filter out HODL baseline bot from display
+    const displayBots = bots.filter(bot => bot.strategy !== 'HODL Baseline');
+    
+    grid.innerHTML = displayBots.map(bot => {
         const hasPosition = bot.position > 0;
         const statusBadge = bot.isEliminated ? 
             '<span class="status-badge eliminated">ELIMINATED</span>' :
@@ -338,13 +349,16 @@ function updateBotsGrid(bots) {
         const strikes = '⚠️'.repeat(bot.strikes || 0);
         
         return `
-            <div class="${cardClass}">
-                <div class="flex items-center justify-between mb-4">
-                    <h4 class="font-semibold text-lg">${bot.id} - ${bot.strategy} ${strikes}</h4>
+            <div class="${cardClass}" style="padding: 1.25rem;">
+                <div class="flex items-center justify-between mb-4 gap-2">
+                    <h4 class="font-semibold text-base flex-1" style="max-width: 65%;" title="${bot.id} - ${bot.strategy}">
+                        <span class="block truncate">${bot.id}</span>
+                        <span class="block text-sm text-muted-foreground font-normal truncate">${bot.strategy} ${strikes}</span>
+                    </h4>
                     ${statusBadge}
                 </div>
                 
-                <div class="space-y-2">
+                <div class="space-y-3 px-1">
                     <div class="flex justify-between">
                         <span class="text-sm text-muted-foreground">Balance</span>
                         <span class="text-sm font-semibold">$${bot.balance.toFixed(2)}</span>
@@ -409,7 +423,10 @@ function updateLeaderboard(leaderboard) {
         return;
     }
     
-    container.innerHTML = leaderboard.map((bot, index) => {
+    // Filter out HODL baseline from leaderboard
+    const competingBots = leaderboard.filter(bot => bot.strategy !== 'HODL Baseline');
+    
+    container.innerHTML = competingBots.slice(0, 3).map((bot, index) => {
         const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉';
         return `
             <div class="leaderboard-item">
@@ -429,12 +446,14 @@ function updateLeaderboard(leaderboard) {
 function updateHODLComparison(hodlPerformance, allBots) {
     const container = document.getElementById('hodl-stats');
     if (!hodlPerformance) {
-        container.innerHTML = '<div class="text-center text-muted-foreground">HODL bot not initialized</div>';
+        container.innerHTML = '<div class="text-center text-muted-foreground">HODL baseline not initialized</div>';
         return;
     }
     
-    const beatingHODL = allBots.filter(bot => bot.totalReturn > hodlPerformance.totalReturn).length;
-    const totalBots = allBots.length - 1;
+    // Filter out HODL bot itself from the comparison
+    const competingBots = allBots.filter(bot => bot.strategy !== 'HODL Baseline');
+    const beatingHODL = competingBots.filter(bot => bot.totalReturn > hodlPerformance.totalReturn).length;
+    const totalBots = competingBots.length;
     
     container.innerHTML = `
         <div class="space-y-2">
@@ -492,6 +511,113 @@ function updateRuntime(startTime) {
     
     document.getElementById('runtime').textContent = 
         `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// Update performance comparison table
+function updatePerformanceTable(bots) {
+    const tbody = document.getElementById('performance-tbody');
+    if (!tbody || !bots) return;
+    
+    // Filter out HODL baseline
+    const displayBots = bots.filter(bot => bot.strategy !== 'HODL Baseline');
+    
+    tbody.innerHTML = displayBots.map(bot => {
+        const returnClass = bot.totalReturn >= 0 ? 'text-green-500' : 'text-red-500';
+        const statusBadge = bot.isEliminated ? 
+            '<span class="px-2 py-1 text-xs rounded-full bg-red-500/20 text-red-500">Eliminated</span>' :
+            '<span class="px-2 py-1 text-xs rounded-full bg-green-500/20 text-green-500">Active</span>';
+        
+        return `
+            <tr class="border-b border-gray-800 hover:bg-gray-900/50 transition-colors">
+                <td class="px-4 py-3 font-medium">${bot.strategy}</td>
+                <td class="px-4 py-3 text-right font-semibold ${returnClass}">
+                    ${bot.totalReturn >= 0 ? '+' : ''}${bot.totalReturn.toFixed(2)}%
+                </td>
+                <td class="px-4 py-3 text-right">$${bot.currentValue.toFixed(2)}</td>
+                <td class="px-4 py-3 text-right">${bot.trades}</td>
+                <td class="px-4 py-3 text-right">${bot.winRate.toFixed(1)}%</td>
+                <td class="px-4 py-3 text-right">${bot.maxDrawdown.toFixed(1)}%</td>
+                <td class="px-4 py-3 text-center">${statusBadge}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Sort table functionality
+let sortOrder = {};
+
+window.sortTable = function(columnIndex) {
+    const table = document.getElementById('performance-table');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    // Toggle sort order
+    sortOrder[columnIndex] = sortOrder[columnIndex] === 'asc' ? 'desc' : 'asc';
+    
+    // Update arrow indicators
+    document.querySelectorAll('.sort-arrow').forEach(arrow => {
+        arrow.textContent = '↕';
+        arrow.classList.remove('text-green-500');
+        arrow.classList.add('text-gray-500');
+    });
+    
+    const currentArrow = document.querySelector(`.sort-arrow[data-column="${columnIndex}"]`);
+    if (currentArrow) {
+        currentArrow.textContent = sortOrder[columnIndex] === 'asc' ? '↑' : '↓';
+        currentArrow.classList.remove('text-gray-500');
+        currentArrow.classList.add('text-green-500');
+    }
+    
+    rows.sort((a, b) => {
+        let aValue, bValue;
+        
+        // Get cell values based on column index
+        switch(columnIndex) {
+            case 0: // Strategy name
+                aValue = a.cells[0].textContent.trim();
+                bValue = b.cells[0].textContent.trim();
+                break;
+            case 1: // Return %
+                aValue = parseFloat(a.cells[1].textContent.replace('%', '').replace('+', ''));
+                bValue = parseFloat(b.cells[1].textContent.replace('%', '').replace('+', ''));
+                break;
+            case 2: // Balance
+                aValue = parseFloat(a.cells[2].textContent.replace('$', '').replace(',', ''));
+                bValue = parseFloat(b.cells[2].textContent.replace('$', '').replace(',', ''));
+                break;
+            case 3: // Trades
+                aValue = parseInt(a.cells[3].textContent);
+                bValue = parseInt(b.cells[3].textContent);
+                break;
+            case 4: // Win Rate
+                aValue = parseFloat(a.cells[4].textContent.replace('%', ''));
+                bValue = parseFloat(b.cells[4].textContent.replace('%', ''));
+                break;
+            case 5: // Drawdown
+                aValue = parseFloat(a.cells[5].textContent.replace('%', ''));
+                bValue = parseFloat(b.cells[5].textContent.replace('%', ''));
+                break;
+            default:
+                return 0;
+        }
+        
+        // Sort logic
+        if (columnIndex === 0) { // String comparison for strategy names
+            return sortOrder[columnIndex] === 'asc' ? 
+                aValue.localeCompare(bValue) : 
+                bValue.localeCompare(aValue);
+        } else { // Numeric comparison
+            if (sortOrder[columnIndex] === 'asc') {
+                return aValue - bValue;
+            } else {
+                return bValue - aValue;
+            }
+        }
+    });
+    
+    // Clear tbody and re-append sorted rows
+    tbody.innerHTML = '';
+    rows.forEach(row => tbody.appendChild(row));
 }
 
 // Get color for chart

@@ -179,7 +179,9 @@ async function handleSubmit(e) {
         symbol: document.getElementById('symbol').value,
         timeframe: document.getElementById('timeframe').value,
         startBalance: parseFloat(document.getElementById('balance').value),
-        strategies: selectedStrategies
+        strategies: selectedStrategies,
+        balanceMode: document.querySelector('input[name="balanceMode"]:checked').value,
+        strikeSystem: document.querySelector('input[name="strikeSystem"]:checked').value === 'enabled'
     };
     
     // Show loading state
@@ -282,19 +284,38 @@ function updateStats() {
         .catch(err => console.error('Error updating stats:', err));
 }
 
-// Start uptime counter
-function startUptimeCounter() {
-    const startTime = Date.now();
-    
-    setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const hours = Math.floor(elapsed / 3600000);
-        const minutes = Math.floor((elapsed % 3600000) / 60000);
-        const seconds = Math.floor((elapsed % 60000) / 1000);
+// Start uptime counter with actual server uptime
+async function startUptimeCounter() {
+    try {
+        // Fetch actual server uptime
+        const response = await fetch('/api/stats');
+        const stats = await response.json();
+        const serverStartTime = stats.startTime;
         
-        document.getElementById('uptime').textContent = 
-            `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    }, 1000);
+        // Update uptime display every second
+        setInterval(() => {
+            const elapsed = Date.now() - serverStartTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('uptime').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    } catch (error) {
+        console.error('Failed to fetch server stats:', error);
+        // Fallback to client-side counter
+        const startTime = Date.now();
+        setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('uptime').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
 }
 
 // Auto-refresh simulations every 5 seconds

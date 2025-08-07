@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,7 @@
         /* Ultra Dark Theme Custom Styles */
         body {
             background: #0a0a0a;
-            background-image: 
+            background-image:
                 radial-gradient(at 20% 80%, hsl(142 70% 45% / 0.03) 0px, transparent 50%),
                 radial-gradient(at 80% 20%, hsl(142 70% 45% / 0.02) 0px, transparent 50%);
         }
@@ -29,7 +30,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
         }
-        
+
         .strategy-card:hover {
             background: rgba(18, 18, 18, 0.95);
             border-color: hsl(142 70% 45% / 0.3);
@@ -50,6 +51,16 @@
             right: 0;
             height: 3px;
             background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+        }
+
+        /* Radio button group styling */
+        input[type="radio"]:checked+div {
+            color: #22c55e;
+        }
+
+        label:has(input[type="radio"]:checked) {
+            border-color: #22c55e !important;
+            background: rgba(34, 197, 94, 0.05);
         }
 
         .bot-metric {
@@ -78,9 +89,17 @@
         }
 
         @keyframes gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         /* Glow effect for hero section */
@@ -116,11 +135,11 @@
             @apply absolute content-[''] h-5 w-5 left-0.5 bottom-0.5 bg-white rounded-full transition-all duration-300;
         }
 
-        input:checked + .toggle-slider {
+        input:checked+.toggle-slider {
             @apply bg-primary;
         }
 
-        input:checked + .toggle-slider:before {
+        input:checked+.toggle-slider:before {
             transform: translateX(24px);
         }
 
@@ -135,8 +154,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* Stats card animations */
@@ -146,7 +170,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
         }
-        
+
         .stats-card:hover {
             transform: translateY(-4px);
             border-color: hsl(142 70% 45% / 0.2);
@@ -158,13 +182,13 @@
             background: hsl(142 70% 45% / 0.15);
             border: 1px solid hsl(142 70% 45% / 0.2);
         }
-
     </style>
 </head>
+
 <body class="min-h-screen bg-background">
     <!-- Animated background -->
     <div class="fixed inset-0 animated-gradient opacity-30 -z-10"></div>
-    
+
     <!-- Main container -->
     <div class="container mx-auto px-4 py-8 relative z-10">
         <!-- Header with glow effect -->
@@ -176,14 +200,17 @@
                 Simulate and track multiple trading strategies in real-time
             </p>
             <div class="flex justify-center gap-4">
-                <div class="badge" style="background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2);">
+                <div class="badge"
+                    style="background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2);">
                     <span class="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
                     Live Trading
                 </div>
-                <div class="badge" style="background: rgba(255, 255, 255, 0.05); color: #808080; border: 1px solid rgba(255, 255, 255, 0.1);">
-                    26 Strategies Available
+                <div class="badge"
+                    style="background: rgba(255, 255, 255, 0.05); color: #808080; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    25 Strategies Available
                 </div>
-                <div class="badge" style="background: rgba(255, 255, 255, 0.05); color: #808080; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="badge"
+                    style="background: rgba(255, 255, 255, 0.05); color: #808080; border: 1px solid rgba(255, 255, 255, 0.1);">
                     Real Exchange Data
                 </div>
             </div>
@@ -194,7 +221,8 @@
             <div class="stats-card">
                 <div class="icon-wrapper">
                     <svg class="w-6 h-6" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                     </svg>
                 </div>
                 <div class="text-2xl font-bold" style="color: #22c55e;" id="total-simulations">0</div>
@@ -203,7 +231,8 @@
             <div class="stats-card">
                 <div class="icon-wrapper">
                     <svg class="w-6 h-6" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
                 <div class="text-2xl font-bold" style="color: #fff;" id="total-bots">0</div>
@@ -212,7 +241,9 @@
             <div class="stats-card">
                 <div class="icon-wrapper">
                     <svg class="w-6 h-6" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
                     </svg>
                 </div>
                 <div class="text-2xl font-bold" style="color: #fff;" id="total-volume">$0</div>
@@ -221,7 +252,8 @@
             <div class="stats-card">
                 <div class="icon-wrapper">
                     <svg class="w-6 h-6" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
                 <div class="text-2xl font-bold" style="color: #fff;" id="uptime">00:00:00</div>
@@ -231,7 +263,8 @@
 
         <!-- Main setup card -->
         <main>
-            <div class="card" style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
+            <div class="card"
+                style="background: rgba(18, 18, 18, 0.8); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);">
                 <div class="card-header">
                     <h2 class="card-title">Start New Simulation</h2>
                     <p class="card-description">Configure your trading parameters and select strategies</p>
@@ -241,13 +274,18 @@
                         <!-- Trading Configuration -->
                         <div class="space-y-4">
                             <h3 class="text-lg font-semibold flex items-center gap-2">
-                                <svg class="w-5 h-5" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <svg class="w-5 h-5" style="color: #22c55e;" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                 </svg>
                                 Trading Configuration
                             </h3>
-                            
+
+                            <!-- First row: Exchange and Trading Pair -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <label for="exchange" class="label">Exchange</label>
@@ -267,7 +305,10 @@
                                         <option value="BNB/USDT">🔸 BNB/USDT</option>
                                     </select>
                                 </div>
+                            </div>
 
+                            <!-- Second row: Timeframe and Balance -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <label for="timeframe" class="label">Timeframe</label>
                                     <select id="timeframe" name="timeframe" class="select">
@@ -281,8 +322,82 @@
                                 <div class="space-y-2">
                                     <label for="balance" class="label">Starting Balance (USDT)</label>
                                     <div class="relative">
-                                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" style="line-height: 1;">$</span>
-                                        <input type="number" id="balance" name="balance" value="10000" min="100" step="100" class="input pl-8" style="padding-left: 2rem;">
+                                        <span
+                                            class="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"
+                                            style="line-height: 1;">$</span>
+                                        <input type="number" id="balance" name="balance" value="10000" min="100"
+                                            step="100" class="input pl-8" style="padding-left: 2rem;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Third row: Balance Distribution and Strike System -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Balance Distribution Options -->
+                                <div class="space-y-2">
+                                    <label class="label">Balance Distribution</label>
+                                    <div class="flex flex-col md:flex-row gap-2">
+                                        <label
+                                            class="flex-1 flex items-center cursor-pointer p-3 rounded-lg border border-gray-700 hover:border-green-600 transition-colors">
+                                            <input type="radio" name="balanceMode" value="split" checked
+                                                style="accent-color: #22c55e;">
+                                            <div class="ml-3" style="margin-left: 10px;">
+                                                <span class="text-sm font-medium">Split Equally</span>
+                                                <p class="text-xs text-muted-foreground">Balance ÷ n bots</p>
+                                            </div>
+                                        </label>
+                                        <label
+                                            class="flex-1 flex items-center cursor-pointer p-3 rounded-lg border border-gray-700 hover:border-green-600 transition-colors">
+                                            <input type="radio" name="balanceMode" value="same"
+                                                style="accent-color: #22c55e;">
+                                            <div class="ml-3" style="margin-left: 10px;">
+                                                <span class="text-sm font-medium">Same for All</span>
+                                                <p class="text-xs text-muted-foreground">Full balance each</p>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Strike System Options -->
+                                <div class="space-y-2">
+                                    <div class="flex items-center gap-2">
+                                        <label class="label mb-0">Strike System</label>
+                                        <div class="relative inline-block">
+                                            <svg class="w-4 h-4 text-muted-foreground cursor-help" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24"
+                                                onmouseover="document.getElementById('strike-tooltip').classList.remove('hidden')"
+                                                onmouseout="document.getElementById('strike-tooltip').classList.add('hidden')">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                                </path>
+                                            </svg>
+                                            <div id="strike-tooltip"
+                                                class="hidden absolute z-10 w-64 p-2 mt-1 text-xs bg-gray-900 text-gray-200 rounded-lg shadow-lg border border-gray-700"
+                                                style="left: -120px; top: 20px;">
+                                                Bots that underperform the HODL baseline by 10% or more receive a strike
+                                                every 24 hours. After 3 strikes, they are eliminated.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col md:flex-row gap-2">
+                                        <label
+                                            class="flex-1 flex items-center cursor-pointer p-3 rounded-lg border border-gray-700 hover:border-green-600 transition-colors">
+                                            <input type="radio" name="strikeSystem" value="enabled" checked
+                                                style="accent-color: #22c55e;">
+                                            <div class="ml-3" style="margin-left: 10px;">
+                                                <span class="text-sm font-medium">Enabled</span>
+                                                <p class="text-xs text-muted-foreground">3 strikes out</p>
+                                            </div>
+                                        </label>
+                                        <label
+                                            class="flex-1 flex items-center cursor-pointer p-3 rounded-lg border border-gray-700 hover:border-green-600 transition-colors">
+                                            <input type="radio" name="strikeSystem" value="disabled"
+                                                style="accent-color: #22c55e;">
+                                            <div class="ml-3" style="margin-left: 10px;">
+                                                <span class="text-sm font-medium">Disabled</span>
+                                                <p class="text-xs text-muted-foreground">No eliminations</p>
+                                            </div>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -292,11 +407,16 @@
                         <div class="space-y-4">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-lg font-semibold flex items-center gap-2">
-                                    <svg class="w-5 h-5" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    <svg class="w-5 h-5" style="color: #22c55e;" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                                        </path>
                                     </svg>
                                     Select Trading Strategies
-                                    <span class="badge" style="background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2);" id="selected-count">0 selected</span>
+                                    <span class="badge"
+                                        style="background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2);"
+                                        id="selected-count">0 selected</span>
                                 </h3>
                                 <div class="flex gap-2">
                                     <button type="button" id="select-all-btn" class="btn btn-outline btn-sm">
@@ -307,7 +427,8 @@
                                     </button>
                                     <button type="button" id="select-recommended-btn" class="btn btn-secondary btn-sm">
                                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                         </svg>
                                         Recommended
                                     </button>
@@ -316,10 +437,13 @@
 
                             <!-- Search/Filter bar -->
                             <div class="relative">
-                                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground" style="margin-top: -1px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-muted-foreground"
+                                    style="margin-top: -1px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
-                                <input type="text" id="strategy-search" placeholder="Search strategies..." class="input" style="padding-left: 2.5rem;">
+                                <input type="text" id="strategy-search" placeholder="Search strategies..." class="input"
+                                    style="padding-left: 2.5rem;">
                             </div>
 
                             <!-- Strategy Grid -->
@@ -330,9 +454,13 @@
 
                         <!-- Launch button -->
                         <div class="flex justify-end pt-6 border-t border-border">
-                            <button type="submit" class="btn btn-lg" style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-weight: 600; box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);" onmouseover="this.style.boxShadow='0 0 40px rgba(34, 197, 94, 0.5)'" onmouseout="this.style.boxShadow='0 0 30px rgba(34, 197, 94, 0.3)'">
+                            <button type="submit" class="btn btn-lg"
+                                style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-weight: 600; box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);"
+                                onmouseover="this.style.boxShadow='0 0 40px rgba(34, 197, 94, 0.5)'"
+                                onmouseout="this.style.boxShadow='0 0 30px rgba(34, 197, 94, 0.3)'">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                                 </svg>
                                 Launch Simulation
                             </button>
@@ -347,7 +475,9 @@
                     <h3 class="text-xl font-semibold">Recent Simulations</h3>
                     <button id="refresh-simulations" class="btn btn-ghost btn-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
                         </svg>
                     </button>
                 </div>
@@ -361,4 +491,5 @@
 
     <script src="/js/index-modern.js"></script>
 </body>
+
 </html>
