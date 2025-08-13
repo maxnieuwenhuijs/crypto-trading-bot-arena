@@ -1,5 +1,7 @@
+const GasFeeCalculator = require('./GasFeeCalculator');
+
 class Bot {
-    constructor(id, strategy, balance = 10000, symbol = 'BTC/USDT') {
+    constructor(id, strategy, balance = 10000, symbol = 'BTC/USDT', exchange = 'binance') {
         this.id = id;
         this.strategy = strategy;
         this.symbol = symbol;
@@ -15,6 +17,9 @@ class Bot {
         this.winRate = 0;
         this.maxDrawdown = 0;
         this.sharpeRatio = 0;
+        this.totalGasFees = 0;
+        this.exchange = exchange;
+        this.gasFeeCalculator = new GasFeeCalculator(exchange);
         
         // Strike system
         this.strikes = 0;
@@ -31,10 +36,21 @@ class Bot {
         this.lastPrice = candle.close;
         const signal = this.strategy.analyze(candle);
         
-        if (signal === 'BUY' && this.position === 0) {
-            this.buy(candle.close, candle.timestamp);
+        // Log trading signals for debugging
+        if (signal !== 'HOLD') {
+            console.log(`[${new Date().toISOString()}] Bot ${this.id} (${this.strategy.name}): Signal=${signal}, Position=${this.position}, Balance=${this.balance.toFixed(2)}`);
+        }
+        
+        if (signal === 'BUY' && this.position === 0 && this.balance > 0) {
+            const amount = this.balance * 0.95;
+            const fees = this.gasFeeCalculator.calculateTradingFee(amount, 'BUY', false);
+            console.log(`[${new Date().toISOString()}] Bot ${this.id} (${this.strategy.name}): Executing BUY at ${candle.close} (Fee: $${fees.totalFee.toFixed(2)})`);
+            this.buy(candle.close, candle.timestamp, fees.totalFee);
         } else if (signal === 'SELL' && this.position > 0) {
-            this.sell(candle.close, candle.timestamp);
+            const amount = this.position * candle.close;
+            const fees = this.gasFeeCalculator.calculateTradingFee(amount, 'SELL', false);
+            console.log(`[${new Date().toISOString()}] Bot ${this.id} (${this.strategy.name}): Executing SELL at ${candle.close} (Fee: $${fees.totalFee.toFixed(2)})`);
+            this.sell(candle.close, candle.timestamp, fees.totalFee);
         }
         
         this.updatePerformance(candle.timestamp);
@@ -53,26 +69,39 @@ class Bot {
         }
     }
 
-    buy(price, timestamp) {
+    buy(price, timestamp, gasFee = 0) {
         const amount = this.balance * 0.95;
+        const totalCost = amount + gasFee;
+        
+        if (totalCost > this.balance) {
+            console.log(`[${new Date().toISOString()}] Bot ${this.id}: Cannot buy - insufficient balance for trade + fees`);
+            return;
+        }
+        
         this.position = amount / price;
-        this.balance -= amount;
+        this.balance -= totalCost;
         this.entryPrice = price;
+        this.totalGasFees = (this.totalGasFees || 0) + gasFee;
         
         this.trades.push({
             type: 'BUY',
             price,
             amount: this.position,
             timestamp,
-            balance: this.balance
+            balance: this.balance,
+            gasFee,
+            totalCost
         });
     }
 
-    sell(price, timestamp) {
-        const amount = this.position * price;
-        this.balance += amount;
-        const profit = (price - this.entryPrice) * this.position;
-        this.totalProfit += profit;
+    sell(price, timestamp, gasFee = 0) {
+        const grossAmount = this.position * price;
+        const netAmount = grossAmount - gasFee;
+        this.balance += netAmount;
+        const grossProfit = (price - this.entryPrice) * this.position;
+        const netProfit = grossProfit - gasFee;
+        this.totalProfit += netProfit;
+        this.totalGasFees = (this.totalGasFees || 0) + gasFee;
         
         this.trades.push({
             type: 'SELL',
@@ -80,7 +109,9 @@ class Bot {
             amount: this.position,
             timestamp,
             balance: this.balance,
-            profit
+            grossProfit,
+            netProfit,
+            gasFee
         });
         
         this.position = 0;
@@ -109,8 +140,8 @@ class Bot {
 
     calculateMetrics() {
         if (this.trades.length > 0) {
-            const wins = this.trades.filter(t => t.type === 'SELL' && t.profit > 0).length;
-            const losses = this.trades.filter(t => t.type === 'SELL' && t.profit <= 0).length;
+            const wins = this.trades.filter(t => t.type === 'SELL' && t.netProfit > 0).length;
+            const losses = this.trades.filter(t => t.type === 'SELL' && t.netProfit <= 0).length;
             this.winRate = wins / (wins + losses) * 100 || 0;
         }
         
@@ -124,7 +155,9 @@ class Bot {
 
     getStats() {
         const currentValue = this.balance + (this.position * this.lastPrice);
+        const netValue = currentValue - this.totalGasFees;
         const totalReturn = ((currentValue - this.initialBalance) / this.initialBalance) * 100;
+        const netReturn = ((netValue - this.initialBalance) / this.initialBalance) * 100;
         const investedAmount = this.position > 0 ? this.position * this.entryPrice : 0;
         const unrealizedPnL = this.position > 0 ? (this.position * this.lastPrice) - investedAmount : 0;
         const unrealizedPnLPercent = investedAmount > 0 ? (unrealizedPnL / investedAmount) * 100 : 0;
@@ -144,8 +177,12 @@ class Bot {
             unrealizedPnL,  // Unrealized profit/loss on current position
             unrealizedPnLPercent,  // Unrealized P&L as percentage
             currentValue,  // Total value (cash + position)
+            netValue,  // Total value minus gas fees
             totalReturn,  // Total return percentage
+            netReturn,  // Net return after gas fees
             totalProfit: this.totalProfit,  // Realized profit from closed trades
+            totalGasFees: this.totalGasFees,  // Total gas fees paid
+            netProfit: this.totalProfit - this.totalGasFees,  // Net profit after fees
             trades: this.trades.length,
             winRate: this.winRate,
             maxDrawdown: this.maxDrawdown,

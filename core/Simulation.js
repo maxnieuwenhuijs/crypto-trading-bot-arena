@@ -34,7 +34,8 @@ class Simulation {
             `bot_${this.bots.length + 1}`,
             strategy,
             this.config.startBalance,  // Will be adjusted in start()
-            this.config.symbol
+            this.config.symbol,
+            this.config.exchange
         );
         this.bots.push(bot);
         this.logger.info('Added bot to simulation', { botId: bot.id, strategy: strategy.name });
@@ -54,7 +55,8 @@ class Simulation {
                     'bot_HODL',
                     new HODLStrategy(),
                     this.config.startBalance,
-                    this.config.symbol
+                    this.config.symbol,
+                    this.config.exchange
                 );
                 this.bots.push(hodlBot);
                 this.logger.info('Added HODL baseline bot for comparison');

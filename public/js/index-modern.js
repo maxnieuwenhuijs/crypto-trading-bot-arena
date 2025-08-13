@@ -24,7 +24,8 @@ const strategies = [
     { id: 'supernova-surge', name: 'Supernova Surge', icon: '💥', description: 'Surges with supernova explosions', risk: 'high' },
     { id: 'vortex-voyager', name: 'Vortex Voyager', icon: '🌀', description: 'Navigates market vortexes', risk: 'medium' },
     { id: 'warp-drive', name: 'Warp Drive', icon: '⚡', description: 'Warps through market inefficiencies', risk: 'high' },
-    { id: 'gorilla-darts', name: 'Gorilla with Darts', icon: '🦍', description: 'High-risk aggressive trader - YOLO mode!', risk: 'extreme', special: true }
+    { id: 'gorilla-darts', name: 'Gorilla with Darts', icon: '🦍', description: 'High-risk aggressive trader - YOLO mode!', risk: 'extreme', special: true },
+    { id: 'crypto-jaapie', name: 'Crypto Jaapie', icon: '🐕', description: 'Dog memecoin enthusiast - loves DOGE dips!', risk: 'high', special: true }
 ];
 
 // Recommended strategies

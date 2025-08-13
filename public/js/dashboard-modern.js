@@ -227,11 +227,14 @@ function initAnalyticsCharts() {
 function updateDashboard(data) {
     // Update metrics
     const totalProfit = data.bots.reduce((sum, bot) => sum + bot.totalProfit, 0);
+    const totalGasFees = data.bots.reduce((sum, bot) => sum + (bot.totalGasFees || 0), 0);
     
     document.getElementById('total-profit').textContent = '$' + totalProfit.toFixed(2);
     document.getElementById('total-profit').className = totalProfit >= 0 ? 'value text-green-500' : 'value text-red-500';
     
     document.getElementById('total-value').textContent = '$' + data.totalValue.toFixed(2);
+    
+    document.getElementById('total-gas-fees').textContent = '$' + totalGasFees.toFixed(2);
     
     const returnElement = document.getElementById('total-return');
     returnElement.textContent = data.totalReturn.toFixed(2) + '%';
@@ -389,6 +392,18 @@ function updateBotsGrid(bots) {
                         </span>
                     </div>
                     
+                    <div class="flex justify-between">
+                        <span class="text-sm text-muted-foreground">Gas Fees</span>
+                        <span class="text-sm font-semibold text-yellow-500">$${(bot.totalGasFees || 0).toFixed(2)}</span>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <span class="text-sm text-muted-foreground">Net Profit</span>
+                        <span class="text-sm font-bold ${bot.netProfit >= 0 ? 'text-green-500' : 'text-red-500'}">
+                            $${(bot.netProfit || bot.totalProfit - (bot.totalGasFees || 0)).toFixed(2)}
+                        </span>
+                    </div>
+                    
                     <div class="grid grid-cols-3 gap-2 pt-2 border-t border-border">
                         <div class="text-center">
                             <div class="text-xs text-muted-foreground">Trades</div>
@@ -399,8 +414,8 @@ function updateBotsGrid(bots) {
                             <div class="text-sm font-semibold">${bot.winRate.toFixed(1)}%</div>
                         </div>
                         <div class="text-center">
-                            <div class="text-xs text-muted-foreground">Drawdown</div>
-                            <div class="text-sm font-semibold">${bot.maxDrawdown.toFixed(1)}%</div>
+                            <div class="text-xs text-muted-foreground">Avg Fee</div>
+                            <div class="text-sm font-semibold">$${bot.trades > 0 ? ((bot.totalGasFees || 0) / bot.trades).toFixed(2) : '0.00'}</div>
                         </div>
                     </div>
                 </div>
@@ -479,13 +494,14 @@ function updateHODLComparison(hodlPerformance, allBots) {
 function updateTradesList(trades) {
     const tbody = document.getElementById('trades-list');
     if (!trades || trades.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted-foreground py-8">No trades yet</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted-foreground py-8">No trades yet</td></tr>';
         return;
     }
     
     tbody.innerHTML = trades.slice(0, 20).map(trade => {
         const time = new Date(trade.timestamp).toLocaleTimeString();
-        const profit = trade.type === 'SELL' ? (trade.profit || 0) : null;
+        const gasFee = trade.gasFee || 0;
+        const netProfit = trade.type === 'SELL' ? (trade.netProfit || trade.profit || 0) : null;
         
         return `
             <tr>
@@ -494,8 +510,9 @@ function updateTradesList(trades) {
                 <td class="${trade.type === 'BUY' ? 'text-green-500' : 'text-red-500'}">${trade.type}</td>
                 <td>$${trade.price.toFixed(2)}</td>
                 <td>${trade.amount.toFixed(6)}</td>
-                <td>${profit !== null ? 
-                    `<span class="${profit >= 0 ? 'text-green-500' : 'text-red-500'}">$${profit.toFixed(2)}</span>` : 
+                <td class="text-yellow-500">$${gasFee.toFixed(2)}</td>
+                <td>${netProfit !== null ? 
+                    `<span class="${netProfit >= 0 ? 'text-green-500' : 'text-red-500'}">$${netProfit.toFixed(2)}</span>` : 
                     '-'}</td>
             </tr>
         `;
@@ -553,6 +570,10 @@ function updatePerformanceTable(bots) {
                     aValue = a.maxDrawdown;
                     bValue = b.maxDrawdown;
                     break;
+                case 6: // Gas Fees
+                    aValue = a.totalGasFees || 0;
+                    bValue = b.totalGasFees || 0;
+                    break;
                 default:
                     return 0;
             }
@@ -581,6 +602,7 @@ function updatePerformanceTable(bots) {
                 <td class="px-4 py-3 text-right">${bot.trades}</td>
                 <td class="px-4 py-3 text-right">${bot.winRate.toFixed(1)}%</td>
                 <td class="px-4 py-3 text-right">${bot.maxDrawdown.toFixed(1)}%</td>
+                <td class="px-4 py-3 text-right text-yellow-500">$${(bot.totalGasFees || 0).toFixed(2)}</td>
                 <td class="px-4 py-3 text-center">${statusBadge}</td>
             </tr>
         `;

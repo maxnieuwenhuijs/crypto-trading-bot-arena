@@ -129,6 +129,9 @@ router.post('/simulations', async (req, res) => {
                 case 'gorilla-darts':
                     strategy = new customStrategies.GorillaWithDarts();
                     break;
+                case 'crypto-jaapie':
+                    strategy = new customStrategies.CryptoJaapie();
+                    break;
                 default:
                     continue;
             }
@@ -267,6 +270,9 @@ router.post('/simulations/:id/bots', async (req, res) => {
             break;
         case 'gorilla-darts':
             strategy = new customStrategies.GorillaWithDarts();
+            break;
+        case 'crypto-jaapie':
+            strategy = new customStrategies.CryptoJaapie();
             break;
         default:
             return res.status(400).json({ error: 'Invalid strategy type' });

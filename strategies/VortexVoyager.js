@@ -40,9 +40,10 @@ class VortexVoyager extends Strategy {
         let vmPlusSum = vmPlus;
         let vmMinusSum = vmMinus;
 
-        for (let i = 2; i <= period; i++) {
+        for (let i = 2; i <= period && i < this.history.length; i++) {
             const curr = this.history[this.history.length - i];
             const prev = this.history[this.history.length - i - 1];
+            if (!curr || !prev) break;
             trSum += Math.max(curr.high - curr.low, Math.abs(curr.high - prev.close), Math.abs(curr.low - prev.close));
             vmPlusSum += Math.abs(curr.high - prev.low);
             vmMinusSum += Math.abs(curr.low - prev.high);

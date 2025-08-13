@@ -57,7 +57,17 @@ const strategyDescriptions = {
     • Emotional trading based on wins/losses
     • Minimum 1 minute between trades
     • Loves round numbers ($1000, $10000)
-    ⚠️ WARNING: Can make you rich or broke quickly!`
+    ⚠️ WARNING: Can make you rich or broke quickly!`,
+    
+    'Crypto Jaapie': `🐕 Dog memecoin enthusiast! Risk-taker with emotional stability:
+    • Loves buying DOGE-style dips (RSI < 35)
+    • 25% profit targets (to the moon!)
+    • 8% stop-loss (disciplined risk management)
+    • "Pack mentality" momentum trading
+    • Volume surge detection for memecoin rallies
+    • Mood-based trading (euphoric/neutral/cautious)
+    • 20-candle cooldown between trades
+    🚀 Perfect for volatile memecoin markets!`
 };
 
 module.exports = { strategyDescriptions };

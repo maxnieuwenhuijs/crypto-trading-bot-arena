@@ -292,7 +292,7 @@
     <!-- Main content -->
     <div class="container mx-auto px-4 py-6">
         <!-- Overview metrics -->
-        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6" style="padding: 0 0.5rem;">
+        <div class="grid grid-cols-2 md:grid-cols-7 gap-4 mb-6" style="padding: 0 0.5rem;">
             <div class="metric-card">
                 <div class="value text-primary" id="current-price">$0</div>
                 <div class="label">Current Price</div>
@@ -316,6 +316,10 @@
             <div class="metric-card">
                 <div class="value" id="total-trades">0</div>
                 <div class="label">Total Trades</div>
+            </div>
+            <div class="metric-card">
+                <div class="value" id="total-gas-fees">$0</div>
+                <div class="label">Gas Fees</div>
             </div>
         </div>
 
@@ -450,6 +454,10 @@
                                         Drawdown
                                         <span class="sort-arrow text-gray-500 ml-1" data-column="5">↕</span>
                                     </th>
+                                    <th class="px-4 py-3 text-right cursor-pointer hover:bg-gray-800 transition-colors" onclick="sortTable(6)">
+                                        Gas Fees
+                                        <span class="sort-arrow text-gray-500 ml-1" data-column="6">↕</span>
+                                    </th>
                                     <th class="px-4 py-3 text-center">Status</th>
                                 </tr>
                             </thead>
@@ -486,12 +494,13 @@
                                     <th>Type</th>
                                     <th>Price</th>
                                     <th>Amount</th>
-                                    <th>Profit</th>
+                                    <th>Gas Fee</th>
+                                    <th>Net Profit</th>
                                 </tr>
                             </thead>
                             <tbody id="trades-list">
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted-foreground py-8">
+                                    <td colspan="7" class="text-center text-muted-foreground py-8">
                                         No trades yet
                                     </td>
                                 </tr>

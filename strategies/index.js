@@ -20,6 +20,7 @@ const { SupernovaSurge } = require('./SupernovaSurge');
 const { VortexVoyager } = require('./VortexVoyager');
 const { WarpDrive } = require('./WarpDrive');
 const { GorillaWithDarts } = require('./GorillaWithDarts');
+const { CryptoJaapie } = require('./CryptoJaapie');
 
 module.exports = {
     AnomalyHunter,
@@ -43,5 +44,6 @@ module.exports = {
     SupernovaSurge,
     VortexVoyager,
     WarpDrive,
-    GorillaWithDarts
+    GorillaWithDarts,
+    CryptoJaapie
 };
