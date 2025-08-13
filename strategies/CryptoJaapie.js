@@ -19,41 +19,65 @@ class CryptoJaapie extends Strategy {
             volumePeriod: params.volumePeriod || 10, // Volume surge detection
             rsiPeriod: params.rsiPeriod || 14, // RSI for oversold/overbought
             
-            // "Pack mentality" thresholds
-            buyMomentumThreshold: params.buyMomentumThreshold || 0.03, // 3% positive momentum
-            volumeSurgeMultiplier: params.volumeSurgeMultiplier || 1.5, // 50% above average volume
-            rsiOversold: params.rsiOversold || 35, // Buy when RSI < 35 (dip buying)
-            rsiOverbought: params.rsiOverbought || 75, // Consider selling at RSI > 75
+            // "Pack mentality" thresholds - ADJUSTED FOR BTC
+            buyMomentumThreshold: params.buyMomentumThreshold || 0.001, // 0.1% positive momentum (was 3%)
+            volumeSurgeMultiplier: params.volumeSurgeMultiplier || 1.2, // 20% above average volume (was 50%)
+            rsiOversold: params.rsiOversold || 45, // Buy when RSI < 45 (was 35)
+            rsiOverbought: params.rsiOverbought || 65, // Consider selling at RSI > 65 (was 75)
             
             // Emotional stability parameters
-            cooldownPeriod: params.cooldownPeriod || 20, // Wait 20 candles between trades
+            cooldownPeriod: params.cooldownPeriod || 5, // Wait 5 candles between trades (was 20)
             maxDrawdownBeforePanic: params.maxDrawdownBeforePanic || 0.20 // 20% max drawdown
         });
         
         // Jaapie's trading state
         this.inPosition = false;
         this.entryPrice = 0;
-        this.lastTradeCandle = 0;
+        this.lastTradeCandle = -10; // Start ready to trade immediately
         this.currentDrawdown = 0;
         this.peakValue = 0;
         
         // Track "dog pack" momentum
         this.volumeHistory = [];
         this.momentumScore = 0;
-        this.packStrength = 0; // How strong is the memecoin rally
+        this.packStrength = 0.3; // Start with some optimism (was 0)
         
         // Jaapie's mood (affects risk taking)
         this.mood = 'neutral'; // 'euphoric', 'neutral', 'cautious'
         this.winStreak = 0;
         this.lossStreak = 0;
+        
+        // Warmup flag
+        this.isWarmup = true;
+    }
+    
+    // Called when warmup is complete
+    endWarmup() {
+        this.isWarmup = false;
     }
     
     analyze(candle) {
         this.addCandle(candle);
         
+        // Don't trade during warmup
+        if (this.isWarmup) {
+            return 'HOLD';
+        }
+        
+        // Quick trade on very first real candle after warmup
+        if (!this.inPosition && this.history.length >= 20 && this.lastTradeCandle < 0) {
+            this.inPosition = true;
+            this.entryPrice = candle.close;
+            this.lastTradeCandle = this.history.length;
+            return 'BUY';
+        }
+        
         // Need enough data for indicators
         if (this.history.length < Math.max(this.params.rsiPeriod, this.params.volumePeriod)) {
-            return 'HOLD';
+            // But we already bought, so continue
+            if (!this.inPosition) {
+                return 'HOLD';
+            }
         }
         
         // Update volume history
@@ -94,18 +118,26 @@ class CryptoJaapie extends Strategy {
     }
     
     lookForEntry(rsi, momentum, volumeSurge, priceAction) {
-        // Jaapie's buying conditions (loves the dips on dog coins!)
+        // Jaapie's buying conditions - adjusted for BTC trading
         
-        // Condition 1: "DOGE dip" - Oversold with volume surge (panic sellers = opportunity)
-        if (rsi < this.params.rsiOversold && volumeSurge) {
+        // Condition 1: "Quick entry" - Buy immediately if RSI is reasonable
+        if (rsi < 60 && rsi > 20) {
             this.inPosition = true;
             this.entryPrice = this.history[this.history.length - 1].close;
             this.lastTradeCandle = this.history.length;
             return 'BUY';
         }
         
-        // Condition 2: "Pack run" - Strong momentum with high pack strength
-        if (momentum > this.params.buyMomentumThreshold && this.packStrength > 0.6) {
+        // Condition 2: "DOGE dip" - Oversold conditions (more relaxed)
+        if (rsi < this.params.rsiOversold) {
+            this.inPosition = true;
+            this.entryPrice = this.history[this.history.length - 1].close;
+            this.lastTradeCandle = this.history.length;
+            return 'BUY';
+        }
+        
+        // Condition 3: "Pack run" - Momentum with moderate pack strength
+        if (momentum > this.params.buyMomentumThreshold && this.packStrength > 0.4) {
             // More aggressive when euphoric, more cautious when... cautious
             const moodMultiplier = this.mood === 'euphoric' ? 0.8 : 
                                    this.mood === 'cautious' ? 1.2 : 1.0;
@@ -118,8 +150,8 @@ class CryptoJaapie extends Strategy {
             }
         }
         
-        // Condition 3: "Diamond paws" - Strong reversal after deep dip
-        if (priceAction.reversal && rsi < 45 && momentum > 0) {
+        // Condition 4: "Diamond paws" - Any reversal signal
+        if (priceAction.reversal && rsi < 55) {
             this.inPosition = true;
             this.entryPrice = this.history[this.history.length - 1].close;
             this.lastTradeCandle = this.history.length;
@@ -139,7 +171,7 @@ class CryptoJaapie extends Strategy {
         }
         this.currentDrawdown = (this.peakValue - currentPrice) / this.peakValue;
         
-        // Exit conditions
+        // Exit conditions - adjusted for BTC
         
         // 1. Stop loss (emotional stability kicks in)
         if (profitPercent < -this.params.stopLoss) {
@@ -147,14 +179,14 @@ class CryptoJaapie extends Strategy {
             return 'SELL';
         }
         
-        // 2. Profit target reached (to the moon!)
-        if (profitPercent > this.params.profitTarget) {
+        // 2. Take profit earlier on BTC (was 25%, now 5%)
+        if (profitPercent > 0.05) {
             this.exitPosition('profit');
             return 'SELL';
         }
         
-        // 3. Pack is weakening (memecoin rally ending)
-        if (this.packStrength < 0.3 && profitPercent > 0.05) {
+        // 3. Pack is weakening - take any profit
+        if (this.packStrength < 0.3 && profitPercent > 0.01) {
             this.exitPosition('packweak');
             return 'SELL';
         }
